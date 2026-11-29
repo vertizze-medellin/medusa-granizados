@@ -201,12 +201,16 @@ export default function PantallaCocina() {
             const cantidad = item.cantidad || 1;
             const nombre = item.nombre || item.titulo || 'Artículo';
             const observacion = item.observacion || item.nota || '';
+            const tamano = item.tamano_nombre || item.tamano || item.tamaño || item.size || '';
 
             return (
               <div key={index} className="border-b border-white/10 pb-1.5 last:border-b-0 last:pb-0">
                 <div className="flex justify-between items-start text-sm font-extrabold text-white">
                   <span>{cantidad}x {nombre}</span>
                 </div>
+                {tamano && (
+                  <p className="text-xs text-[#35E0FF] font-black mt-0.5">Vaso: {tamano}</p>
+                )}
                 {observacion && (
                   <p className="text-xs text-[#FF2E9A] font-bold italic mt-0.5 bg-black/30 px-2 py-0.5 rounded-md inline-block">
                     Nota: {observacion}

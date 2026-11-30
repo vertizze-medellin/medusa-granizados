@@ -66,6 +66,11 @@ const parsearObjetoSeguro = (valor) => {
 
 // Tarifas base de vasos según estilo
 const TARIFAS_ESTILO = {
+  precio_fijo: {
+    id: 'precio_fijo',
+    nombre: 'Precio fijo',
+    tamanos: [{ id: 'unico', nombre: 'Precio único', precio: 0 }]
+  },
   con_licor: {
     id: 'con_licor',
     nombre: 'Con licor',
@@ -157,6 +162,7 @@ export default function PantallaMenu({ modoPedido, alVolverInicio, alIrAlCarrito
 
   const detectarEstiloInicial = (producto) => {
     const cat = String(producto?.categoria || producto?.categoria_nombre || '').toLowerCase();
+    if (cat.includes('precio fijo') || cat.includes('precio_fijo')) return 'precio_fijo';
     if (cat.includes('cremos')) return 'cremoso';
     if (cat.includes('sin licor') || cat.includes('sin_licor')) return 'sin_licor';
     return 'con_licor';
@@ -165,6 +171,7 @@ export default function PantallaMenu({ modoPedido, alVolverInicio, alIrAlCarrito
   // Estilos disponibles según la categoría del producto (si es Cremoso ofrece Cremoso y Sin licor; si no, Con licor y Sin licor)
   const obtenerEstilosDisponibles = (producto) => {
     const cat = String(producto?.categoria || producto?.categoria_nombre || '').toLowerCase();
+    if (cat.includes('precio fijo') || cat.includes('precio_fijo')) return [TARIFAS_ESTILO.precio_fijo];
     if (cat.includes('cremos')) {
       return [TARIFAS_ESTILO.cremoso, TARIFAS_ESTILO.sin_licor];
     }
@@ -182,7 +189,7 @@ export default function PantallaMenu({ modoPedido, alVolverInicio, alIrAlCarrito
       // Si trae precios planos por tamaño en BD: { "8oz": 9000 }
       const precioPlanoBD = preciosBD?.[tam.id];
 
-      let precioFinal = tam.precio;
+      let precioFinal = estiloId === 'precio_fijo' ? Number(producto?.precio || 0) : tam.precio;
       if (precioPorEstiloBD !== undefined && precioPorEstiloBD !== null && precioPorEstiloBD !== '') {
         precioFinal = Number(precioPorEstiloBD);
       } else if (precioPlanoBD !== undefined && precioPlanoBD !== null && precioPlanoBD !== '') {

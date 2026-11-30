@@ -288,6 +288,7 @@ export default function PantallaMenu({ modoPedido, alVolverInicio, alIrAlCarrito
 
   const estilosDisponibles = productoSeleccionado ? obtenerEstilosDisponibles(productoSeleccionado) : [];
   const tamanosDisponibles = productoSeleccionado ? obtenerTamanosConPrecios(productoSeleccionado, estiloElegido) : [];
+  const esPrecioFijo = productoSeleccionado && (estiloElegido === 'precio_fijo' || String(productoSeleccionado.categoria || productoSeleccionado.categoria_nombre || '').toLowerCase().includes('precio fijo'));
 
   return (
     <div className="min-h-screen bg-[#07070F] text-white flex flex-col justify-between select-none pb-28 font-sans">
@@ -470,7 +471,7 @@ export default function PantallaMenu({ modoPedido, alVolverInicio, alIrAlCarrito
               )}
 
               {/* Paso 1: Elegir Con licor / Sin licor / Cremoso */}
-              <div>
+              {!esPrecioFijo && <div>
                 <label className="text-xs font-bold text-slate-300 uppercase tracking-wide block mb-2">
                   1. ¿Cómo lo prefieres?
                 </label>
@@ -499,14 +500,14 @@ export default function PantallaMenu({ modoPedido, alVolverInicio, alIrAlCarrito
                     );
                   })}
                 </div>
-              </div>
+              </div>}
 
               {/* Paso 2: Elegir tamaño del vaso (8, 12 y 16 onzas) */}
               <div>
                 <label className="text-xs font-bold text-slate-300 uppercase tracking-wide block mb-2">
                   2. Selecciona el tamaño del vaso:
                 </label>
-                <div className="grid grid-cols-3 gap-2.5">
+                <div className={esPrecioFijo ? 'hidden' : 'grid grid-cols-3 gap-2.5'}>
                   {tamanosDisponibles.map((tam) => {
                     const seleccionado = tamanoElegido?.id === tam.id;
                     return (

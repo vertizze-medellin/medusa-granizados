@@ -88,7 +88,14 @@ export async function obtenerMenu() {
   try {
     const { data: productos, error } = await supabase.from('productos').select('*');
     if (error) throw error;
-    if (productos && productos.length > 0) return productos;
+    if (productos && productos.length > 0) {
+      const { data: categorias } = await supabase.from('categorias').select('id,nombre');
+      const nombresCategoria = new Map((categorias || []).map(categoria => [String(categoria.id), categoria.nombre]));
+      return productos.map(producto => ({
+        ...producto,
+        categoria: producto.categoria || nombresCategoria.get(String(producto.categoria_id)) || producto.categoria_nombre || ''
+      }));
+    }
   } catch (err) {
     console.warn("Usando catálogo local de respaldo:", err.message);
   }

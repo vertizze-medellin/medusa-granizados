@@ -323,9 +323,6 @@ export default function DashboardGeneral({ rolInicial = 'administrador', onCerra
         .filter((respuesta) => respuesta.error)
         .forEach((respuesta) => console.error('Error cargando datos del dashboard:', respuesta.error.message));
 
-      if (resCategorias.data && resCategorias.data.length > 0) {
-        setFormCategoriaId(String(resCategorias.data[0].id));
-      }
     } catch (error) {
       console.error("Error general al cargar datos de la BD:", error.message);
     } finally {

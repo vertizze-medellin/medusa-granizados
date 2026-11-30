@@ -520,7 +520,7 @@ export default function DashboardGeneral({ rolInicial = 'administrador', onCerra
   // --- FUNCIONES MÓDULO PRODUCTOS ---
   const categoriaEsPrecioFijo = () => {
     const categoria = categorias.find(cat => String(cat.id) === String(formCategoriaId));
-    return String(categoria?.nombre || '').toLowerCase().trim() === 'precio fijo';
+    return String(formCategoriaId) === '4' || String(categoria?.nombre || '').toLowerCase().trim() === 'precio fijo';
   };
 
   const abrirModalCrear = () => {
@@ -1896,8 +1896,8 @@ export default function DashboardGeneral({ rolInicial = 'administrador', onCerra
                     {!categoriaEsPrecioFijo() ? (
                       <div className="rounded-xl border border-neutral-700 bg-neutral-950 p-3 space-y-2">
                         <div className="flex items-center justify-between"><div><p className="text-[11px] font-black text-amber-300">Precios por tamaño de vaso</p><p className="text-[10px] text-neutral-400">Puedes cambiar cada valor antes de guardar.</p></div><button type="button" onClick={() => setFormTamanos(prev => [...prev, { id: `tamano_${Date.now()}`, nombre: 'Nuevo tamaño' }])} className="text-[10px] bg-amber-500 text-neutral-950 font-black px-2 py-1 rounded-lg cursor-pointer">+ Tamaño</button></div>
-                        {['con_licor', 'sin_licor', 'cremoso'].map(estilo => <div key={estilo}><p className="text-[10px] text-neutral-300 font-bold mb-1">{estilo === 'con_licor' ? 'Con licor' : estilo === 'sin_licor' ? 'Sin licor' : 'Cremoso'}</p><div className="grid grid-cols-3 gap-1.5">{formTamanos.map(tam => <input key={`${estilo}-${tam.id}`} type="number" min="0" value={formPreciosTamano[estilo]?.[tam.id] ?? ''} onChange={e => setFormPreciosTamano(prev => ({ ...prev, [estilo]: { ...prev[estilo], [tam.id]: e.target.value } }))} placeholder={tam.nombre} title={tam.nombre} className="w-full bg-neutral-950 border border-neutral-800 rounded-lg px-2 py-1.5 text-[10px] text-white" />)}</div></div>)}
-                        <div className="grid grid-cols-3 gap-1.5">{formTamanos.map((tam, idx) => <input key={tam.id} value={tam.nombre} onChange={e => setFormTamanos(prev => prev.map((actual, i) => i === idx ? { ...actual, nombre: e.target.value } : actual))} className="bg-neutral-950 border border-neutral-800 rounded-lg px-2 py-1.5 text-[10px] text-neutral-300" />)}</div>
+                        <div className="grid grid-cols-[110px_repeat(3,minmax(0,1fr))] gap-1.5 items-center mb-1"><span className="text-[9px] text-neutral-500">Tamaño</span>{formTamanos.map((tam, idx) => <input key={tam.id} value={tam.nombre} onChange={e => setFormTamanos(prev => prev.map((actual, i) => i === idx ? { ...actual, nombre: e.target.value } : actual))} className="bg-neutral-950 border border-neutral-800 rounded-lg px-2 py-1.5 text-[10px] text-neutral-300 font-bold" />)}</div>
+                        {['con_licor', 'sin_licor', 'cremoso'].map(estilo => <div key={estilo} className="grid grid-cols-[110px_repeat(3,minmax(0,1fr))] gap-1.5 items-center"><p className="text-[10px] text-neutral-300 font-bold">{estilo === 'con_licor' ? 'Con licor' : estilo === 'sin_licor' ? 'Sin licor' : 'Cremoso'}</p>{formTamanos.map(tam => <input key={`${estilo}-${tam.id}`} type="number" min="0" value={formPreciosTamano[estilo]?.[tam.id] ?? ''} onChange={e => setFormPreciosTamano(prev => ({ ...prev, [estilo]: { ...prev[estilo], [tam.id]: e.target.value } }))} placeholder="$" title={`${estilo} - ${tam.nombre}`} className="w-full bg-neutral-950 border border-neutral-800 rounded-lg px-2 py-1.5 text-[10px] text-white" />)}</div>)}
                       </div>
                     ) : <div className="rounded-xl border border-neutral-700 bg-neutral-950 px-3 py-2 text-[10px] text-neutral-300">Producto de precio fijo: el cliente verá un único precio y no elegirá tamaño ni estilo.</div>}
                     <div>

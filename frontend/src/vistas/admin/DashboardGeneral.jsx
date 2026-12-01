@@ -28,6 +28,8 @@ export default function DashboardGeneral({ rolInicial = 'administrador', onCerra
   const [filtroEstadoOrden, setFiltroEstadoOrden] = useState('todos');
   const [filtroFechaInicioOrden, setFiltroFechaInicioOrden] = useState('');
   const [filtroFechaFinOrden, setFiltroFechaFinOrden] = useState('');
+  const [filtroHoraInicioOrden, setFiltroHoraInicioOrden] = useState('');
+  const [filtroHoraFinOrden, setFiltroHoraFinOrden] = useState('');
   const [paginaActualOrdenes, setPaginaActualOrdenes] = useState(1);
   const [registrosPorPagina, setRegistrosPorPagina] = useState(10);
   const [modalOrdenAbierto, setModalOrdenAbierto] = useState(false);
@@ -136,6 +138,15 @@ export default function DashboardGeneral({ rolInicial = 'administrador', onCerra
       month: '2-digit',
       day: '2-digit'
     }).format(valor);
+  };
+
+  const fechaHoraEnMedellin = (fecha) => {
+    if (!fecha) return { fecha: '', hora: '' };
+    const valor = new Date(fecha);
+    if (Number.isNaN(valor.getTime())) return { fecha: '', hora: '' };
+    const partes = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Bogota', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', hourCycle: 'h23' }).formatToParts(valor);
+    const obtener = (tipo) => partes.find(parte => parte.type === tipo)?.value || '';
+    return { fecha: `${obtener('year')}-${obtener('month')}-${obtener('day')}`, hora: obtener('hour') };
   };
 
   const limpiarTelefono = (tel) => {
@@ -687,6 +698,17 @@ export default function DashboardGeneral({ rolInicial = 'administrador', onCerra
     }
   };
 
+  const cancelarOrdenDesdePagos = async (id) => {
+    if (!window.confirm('¿Confirmas cancelar esta orden? Se anulará y dejará de aparecer para cobro y cocina.')) return;
+    try {
+      const { error } = await supabase.from('ordenes').update({ estado: 'Cancelado', estado_pago: 'Anulado' }).eq('id', id);
+      if (error) throw error;
+      setOrdenes(prev => prev.map(orden => orden.id === id ? { ...orden, estado: 'Cancelado', estado_pago: 'Anulado' } : orden));
+    } catch (error) {
+      alert(`No se pudo cancelar la orden: ${error.message}`);
+    }
+  };
+
   const abrirDetalleOrden = (o) => {
     setOrdenSeleccionada(o);
     setObservacionesEditables(o.observaciones || o.nota || '');
@@ -1114,9 +1136,12 @@ export default function DashboardGeneral({ rolInicial = 'administrador', onCerra
                         
                         <div className="flex justify-between items-center pt-0.5 text-[10px]">
                           <span className="text-neutral-500 font-mono">Ref: #{o.numero_orden || o.id}</span>
-                          <button onClick={() => imprimirTicket(o)} className="text-amber-400 hover:underline font-bold flex items-center gap-1 cursor-pointer">
-                            <Printer className="w-3 h-3" /> Factura
-                          </button>
+                          <div className="flex items-center gap-3">
+                            <button onClick={() => cancelarOrdenDesdePagos(o.id)} className="text-red-400 hover:underline font-bold cursor-pointer">Cancelar orden</button>
+                            <button onClick={() => imprimirTicket(o)} className="text-amber-400 hover:underline font-bold flex items-center gap-1 cursor-pointer">
+                              <Printer className="w-3 h-3" /> Factura
+                            </button>
+                          </div>
                         </div>
                       </div>
                     </div>
@@ -1424,12 +1449,15 @@ export default function DashboardGeneral({ rolInicial = 'administrador', onCerra
           const matchEstado = filtroEstadoOrden === 'todos' || estadoActual === filtroEstadoOrden.toLowerCase();
 
           const fechaOriginal = o.creado_en || o.created_at || o.fecha_creacion || o.fecha;
-          const fechaCreacion = fechaOriginal ? fechaEnMedellin(fechaOriginal) : '';
+          const fechaHora = fechaOriginal ? fechaHoraEnMedellin(fechaOriginal) : { fecha: '', hora: '' };
+          const fechaCreacion = fechaHora.fecha;
           const matchFechaInicio = !filtroFechaInicioOrden || fechaCreacion >= filtroFechaInicioOrden;
           const matchFechaFin = !filtroFechaFinOrden || fechaCreacion <= filtroFechaFinOrden;
+          const matchHoraInicio = !filtroHoraInicioOrden || (fechaHora.hora && fechaHora.hora >= filtroHoraInicioOrden);
+          const matchHoraFin = !filtroHoraFinOrden || (fechaHora.hora && fechaHora.hora <= filtroHoraFinOrden);
 
           const rangoValido = !filtroFechaInicioOrden || !filtroFechaFinOrden || filtroFechaInicioOrden <= filtroFechaFinOrden;
-          return rangoValido && matchBusqueda && matchEstado && matchFechaInicio && matchFechaFin;
+          return rangoValido && matchBusqueda && matchEstado && matchFechaInicio && matchFechaFin && matchHoraInicio && matchHoraFin;
         });
 
         const totalRegistros = ordenesFiltradas.length;
@@ -1518,6 +1546,14 @@ export default function DashboardGeneral({ rolInicial = 'administrador', onCerra
                     <span className="text-neutral-500 text-[10px]">-</span>
                     <input type="date" value={filtroFechaFinOrden} onChange={(e) => { setFiltroFechaFinOrden(e.target.value); setPaginaActualOrdenes(1); }} className="bg-transparent text-[11px] text-white font-bold focus:outline-none cursor-pointer" />
                   </div>
+                  <select value={filtroHoraInicioOrden} onChange={(e) => { setFiltroHoraInicioOrden(e.target.value); setPaginaActualOrdenes(1); }} className="bg-neutral-950 border border-neutral-800 rounded-lg text-[10px] text-white px-1.5 py-1 font-bold" aria-label="Hora inicial">
+                    <option value="">Desde hora</option>
+                    {Array.from({ length: 24 }, (_, hora) => <option key={hora} value={String(hora).padStart(2, '0')}>{String(hora).padStart(2, '0')}:00</option>)}
+                  </select>
+                  <select value={filtroHoraFinOrden} onChange={(e) => { setFiltroHoraFinOrden(e.target.value); setPaginaActualOrdenes(1); }} className="bg-neutral-950 border border-neutral-800 rounded-lg text-[10px] text-white px-1.5 py-1 font-bold" aria-label="Hora final">
+                    <option value="">Hasta hora</option>
+                    {Array.from({ length: 24 }, (_, hora) => <option key={hora} value={String(hora).padStart(2, '0')}>{String(hora).padStart(2, '0')}:00</option>)}
+                  </select>
                 </div>
               </div>
             </div>
